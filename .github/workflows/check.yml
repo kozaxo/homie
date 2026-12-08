@@ -1,0 +1,26 @@
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm] # x86_64-linux, aarch64-linux
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - run: nix flake check -L
+
+  macos:
+    runs-on: macos-latest # aarch64-darwin
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      # checks.nix only evaluates the macOS config; build it for real here.
+      - run: nix build -L '.#homeConfigurations."tkoza@aarch64-darwin".activationPackage'
